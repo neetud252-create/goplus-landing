@@ -235,7 +235,7 @@ function buildArgs(p, m, opts, out){
   v.push(`hue=h=${p.hue}`);
   if (PRESETS[p.preset]) v.push(PRESETS[p.preset]);
   if (p.speed !== 1) v.push(`setpts=PTS/${p.speed}`);
-  v.push("format=yuv420p");
+  v.push("setsar=1", "format=yuv420p");
 
   const args = ["-i", "in.mp4"];
   const fl = [`[0:v]${v.join(",")}[v]`];
