@@ -83,7 +83,6 @@
 
     <div class="card">
       <div class="step">3 · Options</div>
-      <label class="row"><span>Mirror flip some versions<small>Turn off if the reel has text or logos</small></span><input id="optFlip" type="checkbox" checked></label>
       <label class="row"><span>Change speed, pitch &amp; length<small>±3–5% speed, small pitch shift, trims a few frames</small></span><input id="optTiming" type="checkbox" checked></label>
       <label class="row"><span>Add background music<small id="musicLbl">No tracks added</small></span><input id="optMusic" type="checkbox"></label>
       <div id="musicBox" class="hidden">
@@ -199,7 +198,6 @@ function makePlan(used, opts){
     brightness: r3(rnd(-0.04, 0.04)), contrast: r3(rnd(0.94, 1.08)),
     saturation: r3(rnd(0.88, 1.18)), gamma: r3(rnd(0.95, 1.06)), hue: r3(rnd(-4, 4)),
     zoom: r3(rnd(1.02, 1.08)), ox: rnd(-0.5, 0.5), oy: rnd(-0.5, 0.5),
-    flip: opts.flip && Math.random() < 0.5,
     speed: opts.timing ? r3((Math.random() < .5 ? -1 : 1) * rnd(0.03, 0.05) + 1) : 1,
     trimS: opts.timing ? ri(2, 8) : 0, trimE: opts.timing ? ri(2, 8) : 0,
     pitch: opts.timing ? Math.round(rnd(-0.6, 0.6) * 100) / 100 : 0,
@@ -230,7 +228,6 @@ function buildArgs(p, m, opts, out){
 
   const v = [`trim=start=${tS.toFixed(4)}:duration=${keep.toFixed(4)}`, "setpts=PTS-STARTPTS",
     `scale=${zw}:${zh}`, `crop=${W}:${H}:${cx}:${cy}`];
-  if (p.flip) v.push("hflip");
   v.push(`eq=brightness=${p.brightness}:contrast=${p.contrast}:saturation=${p.saturation}:gamma=${p.gamma}`);
   v.push(`hue=h=${p.hue}`);
   if (PRESETS[p.preset]) v.push(PRESETS[p.preset]);
@@ -274,7 +271,7 @@ async function generate(){
   $("results").innerHTML = ""; $("outCard").classList.remove("hidden");
   const n = +$("count").value;
   const useMusic = $("optMusic").checked && musicFiles.length > 0;
-  const opts = { flip: $("optFlip").checked, timing: $("optTiming").checked, fast: $("optFast").checked,
+  const opts = { timing: $("optTiming").checked, fast: $("optFast").checked,
                  mute: useMusic && $("optMute").checked, musicCount: useMusic ? musicFiles.length : 0 };
   try {
     const ff = await loadFF();
@@ -316,7 +313,7 @@ async function generate(){
       card.classList.remove("pending");
       const vid = card.querySelector("video"); vid.src = url;
       card.onmouseenter = () => vid.play(); card.onmouseleave = () => vid.pause();
-      const tags = [p.preset, p.flip ? "flipped" : null, p.speed !== 1 ? `${p.speed}x` : null,
+      const tags = [p.preset, p.speed !== 1 ? `${p.speed}x` : null,
                     `zoom ${Math.round((p.zoom - 1) * 100)}%`, p.music >= 0 ? "music" : null].filter(Boolean).join(" · ");
       card.querySelector(".info").innerHTML =
         `<b>Version ${i}</b><div class="tags">${tags}</div><a class="btn ghost" href="${url}" download="${name}">⬇ Download</a>`;
