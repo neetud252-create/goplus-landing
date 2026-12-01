@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reel Variants — TopX</title>
+<meta name="robots" content="noindex">
+<style>
+  :root{--bg:#0e0f13;--card:#171920;--line:#262a35;--txt:#e9eaee;--mut:#8c92a3;--acc:#ff4d6d;--acc2:#ff8a4d;--ok:#3ecf8e}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt);line-height:1.5}
+  .wrap{max-width:960px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:28px;margin:0 0 4px;letter-spacing:-.02em}
+  h1 span{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--mut);margin:0 0 28px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px}
+  .step{font-size:12px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px}
+  .drop{border:2px dashed var(--line);border-radius:12px;padding:34px 16px;text-align:center;cursor:pointer;transition:.15s}
+  .drop:hover,.drop.over{border-color:var(--acc);background:#1d1f27}
+  .drop b{display:block;font-size:16px;margin-bottom:4px}
+  .drop small{color:var(--mut)}
+  .file{display:flex;gap:14px;align-items:center;margin-top:14px}
+  .file video{width:90px;height:160px;object-fit:cover;border-radius:8px;background:#000}
+  .file .meta{color:var(--mut);font-size:14px}
+  .file .meta b{color:var(--txt);display:block;font-size:15px;word-break:break-all}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:640px){.grid{grid-template-columns:1fr}}
+  label.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+  label.row:last-child{border-bottom:0}
+  label.row small{display:block;color:var(--mut);font-size:12.5px}
+  .count{display:flex;align-items:center;gap:14px}
+  .count input[type=range]{flex:1;accent-color:var(--acc)}
+  .count output{font-size:30px;font-weight:800;min-width:48px;text-align:right}
+  input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:10px;padding:14px 22px;font-size:16px;font-weight:700;cursor:pointer;color:#fff;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.ghost{background:#232633;font-weight:600;font-size:14px;padding:9px 14px}
+  .btn.full{width:100%}
+  .musicbtn{margin-top:6px}
+  .status{color:var(--mut);font-size:14px;margin-top:12px;min-height:21px}
+  .bar{height:8px;background:#232633;border-radius:99px;overflow:hidden;margin-top:10px}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .2s}
+  .results{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;margin-top:14px}
+  .res{background:#11131a;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .res video{width:100%;aspect-ratio:9/16;object-fit:cover;background:#000;display:block}
+  .res .info{padding:10px;font-size:12.5px;color:var(--mut)}
+  .res .info b{color:var(--txt);font-size:14px}
+  .res .tags{margin:4px 0 8px}
+  .res a{display:block;text-align:center;text-decoration:none}
+  .res.pending video{opacity:.25}
+  .hdr{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .note{color:var(--mut);font-size:13px;margin-top:10px}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Reel <span>Variants</span></h1>
+  <p class="sub">Upload one reel → get many different versions. Everything runs in your browser; your video is never uploaded anywhere.</p>
+
+  <div class="card">
+    <div class="step">1 · Upload reel</div>
+    <div id="drop" class="drop">
+      <b>Drop your reel here or tap to choose</b>
+      <small>MP4 / MOV · up to ~200 MB</small>
+    </div>
+    <input id="fileIn" type="file" accept="video/*" hidden>
+    <div id="fileBox" class="file hidden">
+      <video id="srcPrev" muted playsinline></video>
+      <div class="meta"><b id="fName"></b><span id="fMeta"></span></div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="step">2 · How many versions</div>
+      <div class="count">
+        <input id="count" type="range" min="1" max="30" value="5">
+        <output id="countOut">5</output>
+      </div>
+      <p class="note">Versions 1–8 each get a different color look; after that looks repeat but every other setting stays random.</p>
+    </div>
+
+    <div class="card">
+      <div class="step">3 · Options</div>
+      <label class="row"><span>Mirror flip some versions<small>Turn off if the reel has text or logos</small></span><input id="optFlip" type="checkbox" checked></label>
+      <label class="row"><span>Change speed, pitch &amp; length<small>±3–5% speed, small pitch shift, trims a few frames</small></span><input id="optTiming" type="checkbox" checked></label>
+      <label class="row"><span>Add background music<small id="musicLbl">No tracks added</small></span><input id="optMusic" type="checkbox"></label>
+      <div id="musicBox" class="hidden">
+        <button id="musicBtn" class="btn ghost musicbtn" type="button">+ Add music files</button>
+        <input id="musicIn" type="file" accept="audio/*" multiple hidden>
+        <label class="row"><span>Replace original audio<small>Otherwise music is mixed in quietly</small></span><input id="optMute" type="checkbox"></label>
+      </div>
+      <label class="row"><span>Fast mode<small>Encodes quicker, files a bit larger</small></span><input id="optFast" type="checkbox" checked></label>
+    </div>
+  </div>
+
+  <div class="card">
+    <button id="goBtn" class="btn full" disabled>Upload a reel first</button>
+    <div class="bar"><i id="bar"></i></div>
+    <div id="status" class="status"></div>
+  </div>
+
+  <div id="outCard" class="card hidden">
+    <div class="hdr">
+      <div class="step" style="margin:0">4 · Download</div>
+      <button id="zipBtn" class="btn ghost" disabled>⬇ Download all (.zip)</button>
+    </div>
+    <div id="results" class="results"></div>
+  </div>
+</div>
+
+<script type="module">
+import { FFmpeg } from "./lib/ffmpeg/index.js";
+import { fetchFile } from "./lib/util/index.js";
+import { zipSync } from "./lib/fflate.js";
+
+const $ = id => document.getElementById(id);
+const PRESETS = {
+  neutral: "",
+  warm: "colorbalance=rs=0.08:gs=0.02:bs=-0.08:rm=0.05:bm=-0.05",
+  cool: "colorbalance=rs=-0.07:bs=0.09:rm=-0.04:bm=0.06",
+  cinematic: "colorbalance=rs=-0.06:bs=0.08:rh=0.08:bh=-0.06,curves=preset=medium_contrast",
+  faded: "curves=all='0/0.08 0.5/0.5 1/0.92'",
+  vivid: "vibrance=intensity=0.25",
+  "teal-orange": "colorbalance=rs=-0.1:gs=0.02:bs=0.1:rh=0.1:gh=0.03:bh=-0.1",
+  matte: "curves=all='0/0.05 0.25/0.22 0.75/0.78 1/0.95'",
+};
+
+let srcFile = null, meta = null, musicFiles = [], outputs = [], ffmpeg = null, busy = false;
+
+// ---------- UI wiring
+$("count").oninput = e => $("countOut").textContent = e.target.value;
+$("drop").onclick = () => $("fileIn").click();
+$("fileIn").onchange = e => e.target.files[0] && pickFile(e.target.files[0]);
+["dragover","dragenter"].forEach(t => $("drop").addEventListener(t, e => { e.preventDefault(); $("drop").classList.add("over"); }));
+["dragleave","drop"].forEach(t => $("drop").addEventListener(t, e => { e.preventDefault(); $("drop").classList.remove("over"); }));
+$("drop").addEventListener("drop", e => e.dataTransfer.files[0] && pickFile(e.dataTransfer.files[0]));
+$("optMusic").onchange = e => $("musicBox").classList.toggle("hidden", !e.target.checked);
+$("musicBtn").onclick = () => $("musicIn").click();
+$("musicIn").onchange = e => {
+  musicFiles = [...e.target.files];
+  $("musicLbl").textContent = musicFiles.length ? `${musicFiles.length} track(s) added` : "No tracks added";
+};
+$("goBtn").onclick = generate;
+$("zipBtn").onclick = downloadZip;
+
+function setStatus(t){ $("status").textContent = t; }
+function setBar(p){ $("bar").style.width = Math.max(0, Math.min(100, p)) + "%"; }
+
+async function pickFile(f){
+  if (busy) return;
+  srcFile = f;
+  $("fileBox").classList.remove("hidden");
+  $("fName").textContent = f.name;
+  const v = $("srcPrev");
+  v.src = URL.createObjectURL(f);
+  await new Promise(r => v.onloadedmetadata = r);
+  meta = { width: v.videoWidth, height: v.videoHeight, duration: v.duration };
+  $("fMeta").textContent = `${meta.width}×${meta.height} · ${meta.duration.toFixed(1)}s · ${(f.size/1048576).toFixed(1)} MB`;
+  $("goBtn").disabled = false;
+  $("goBtn").textContent = "Generate versions";
+}
+
+// ---------- ffmpeg
+async function loadFF(){
+  if (ffmpeg) return ffmpeg;
+  setStatus("Loading video engine (one-time, ~30 MB)…");
+  ffmpeg = new FFmpeg();
+  const base = new URL("./lib/core/", location.href).href;
+  await ffmpeg.load({ coreURL: base + "ffmpeg-core.js", wasmURL: base + "ffmpeg-core.wasm" });
+  return ffmpeg;
+}
+
+async function probe(ff){
+  let log = "";
+  const h = ({ message }) => log += message + "\n";
+  ff.on("log", h);
+  try { await ff.exec(["-hide_banner", "-i", "in.mp4"]); } catch {}
+  ff.off("log", h);
+  const fps = parseFloat((log.match(/(\d+(?:\.\d+)?) fps/) || [])[1]) || 30;
+  const sr = parseInt((log.match(/Audio:.*?(\d{4,6}) Hz/) || [])[1]) || 44100;
+  return { fps, hasAudio: /Stream #.*Audio:/.test(log), sampleRate: sr };
+}
+
+// ---------- variant plan (same logic as reel_variants.py)
+const rnd = (a, b) => a + Math.random() * (b - a);
+const ri = (a, b) => Math.floor(rnd(a, b + 1));
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const even = x => { x = Math.round(x); return x - (x % 2); };
+const r3 = x => Math.round(x * 1000) / 1000;
+
+function makePlan(used, opts){
+  const keys = Object.keys(PRESETS);
+  const avail = keys.filter(k => !used.has(k));
+  const preset = pick(avail.length ? avail : keys); used.add(preset);
+  return {
+    preset,
+    brightness: r3(rnd(-0.04, 0.04)), contrast: r3(rnd(0.94, 1.08)),
+    saturation: r3(rnd(0.88, 1.18)), gamma: r3(rnd(0.95, 1.06)), hue: r3(rnd(-4, 4)),
+    zoom: r3(rnd(1.02, 1.08)), ox: rnd(-0.5, 0.5), oy: rnd(-0.5, 0.5),
+    flip: opts.flip && Math.random() < 0.5,
+    speed: opts.timing ? r3((Math.random() < .5 ? -1 : 1) * rnd(0.03, 0.05) + 1) : 1,
+    trimS: opts.timing ? ri(2, 8) : 0, trimE: opts.timing ? ri(2, 8) : 0,
+    pitch: opts.timing ? Math.round(rnd(-0.6, 0.6) * 100) / 100 : 0,
+    volume: r3(rnd(0.9, 1.1)),
+    music: opts.musicCount ? ri(0, opts.musicCount - 1) : -1,
+    musicVol: r3(opts.mute ? 1 : rnd(0.15, 0.3)),
+    crf: ri(20, 24),
+  };
+}
+
+function atempo(f){
+  const p = [];
+  while (f > 2) { p.push("atempo=2.0"); f /= 2; }
+  while (f < 0.5) { p.push("atempo=0.5"); f /= 0.5; }
+  p.push(`atempo=${f.toFixed(5)}`);
+  return p.join(",");
+}
+
+function buildArgs(p, m, opts, out){
+  const W = m.width, H = m.height, fps = m.fps;
+  const tS = p.trimS / fps, tE = p.trimE / fps;
+  const keep = Math.max(0.5, m.duration - tS - tE);
+  const finalLen = keep / p.speed;
+  const zw = even(W * p.zoom), zh = even(H * p.zoom);
+  const sx = zw - W, sy = zh - H;
+  const cx = Math.max(0, Math.min(sx, Math.round(sx / 2 + p.ox * sx)));
+  const cy = Math.max(0, Math.min(sy, Math.round(sy / 2 + p.oy * sy)));
+
+  const v = [`trim=start=${tS.toFixed(4)}:duration=${keep.toFixed(4)}`, "setpts=PTS-STARTPTS",
+    `scale=${zw}:${zh}`, `crop=${W}:${H}:${cx}:${cy}`];
+  if (p.flip) v.push("hflip");
+  v.push(`eq=brightness=${p.brightness}:contrast=${p.contrast}:saturation=${p.saturation}:gamma=${p.gamma}`);
+  v.push(`hue=h=${p.hue}`);
+  if (PRESETS[p.preset]) v.push(PRESETS[p.preset]);
+  if (p.speed !== 1) v.push(`setpts=PTS/${p.speed}`);
+  v.push("format=yuv420p");
+
+  const args = ["-i", "in.mp4"];
+  const fl = [`[0:v]${v.join(",")}[v]`];
+  const maps = ["-map", "[v]"];
+  const sr = m.sampleRate;
+  let orig = null;
+  if (m.hasAudio && !opts.mute) {
+    const pf = Math.pow(2, p.pitch / 12);
+    const a = [`atrim=start=${tS.toFixed(4)}:duration=${keep.toFixed(4)}`, "asetpts=PTS-STARTPTS"];
+    if (p.pitch !== 0) a.push(`asetrate=${Math.round(sr * pf)}`, `aresample=${sr}`);
+    a.push(atempo(p.speed / pf), `volume=${p.volume}`);
+    fl.push(`[0:a]${a.join(",")}[a0]`); orig = "[a0]";
+  }
+  if (p.music >= 0) {
+    args.push("-stream_loop", "-1", "-i", `music${p.music}`);
+    fl.push(`[1:a]atrim=duration=${finalLen.toFixed(4)},asetpts=PTS-STARTPTS,aresample=${sr},volume=${p.musicVol},afade=t=out:st=${Math.max(0, finalLen - 1).toFixed(3)}:d=1[mus]`);
+    fl.push(orig ? `${orig}[mus]amix=inputs=2:duration=first:normalize=0[a]` : "[mus]anull[a]");
+    maps.push("-map", "[a]");
+  } else if (orig) {
+    fl.push(`${orig}anull[a]`); maps.push("-map", "[a]");
+  }
+  args.push("-filter_complex", fl.join(";"), ...maps,
+    "-c:v", "libx264", "-preset", opts.fast ? "ultrafast" : "veryfast", "-crf", String(p.crf),
+    "-r", fps.toFixed(3), "-c:a", "aac", "-b:a", "160k",
+    "-map_metadata", "-1", "-map_chapters", "-1",
+    "-fflags", "+bitexact", "-flags:v", "+bitexact", "-flags:a", "+bitexact",
+    "-movflags", "+faststart", "-t", finalLen.toFixed(4), out);
+  return args;
+}
+
+// ---------- main
+async function generate(){
+  if (!srcFile || busy) return;
+  busy = true; $("goBtn").disabled = true; $("zipBtn").disabled = true;
+  outputs.forEach(o => URL.revokeObjectURL(o.url)); outputs = [];
+  $("results").innerHTML = ""; $("outCard").classList.remove("hidden");
+  const n = +$("count").value;
+  const useMusic = $("optMusic").checked && musicFiles.length > 0;
+  const opts = { flip: $("optFlip").checked, timing: $("optTiming").checked, fast: $("optFast").checked,
+                 mute: useMusic && $("optMute").checked, musicCount: useMusic ? musicFiles.length : 0 };
+  try {
+    const ff = await loadFF();
+    setStatus("Reading your reel…");
+    await ff.writeFile("in.mp4", await fetchFile(srcFile));
+    for (let i = 0; i < opts.musicCount; i++) await ff.writeFile(`music${i}`, await fetchFile(musicFiles[i]));
+    const m = { ...meta, ...(await probe(ff)) };
+
+    const base = srcFile.name.replace(/\.[^.]+$/, "");
+    const cards = [];
+    for (let i = 1; i <= n; i++) {
+      const el = document.createElement("div"); el.className = "res pending";
+      el.innerHTML = `<video muted playsinline loop></video><div class="info"><b>Version ${i}</b><div class="tags">Waiting…</div></div>`;
+      $("results").appendChild(el); cards.push(el);
+    }
+
+    const used = new Set();
+    for (let i = 1; i <= n; i++) {
+      const p = makePlan(used, opts);
+      const name = `${base}_v${String(i).padStart(2, "0")}.mp4`;
+      const card = cards[i - 1];
+      card.querySelector(".tags").textContent = "Processing…";
+      const onProg = ({ progress }) => {
+        const pr = Math.max(0, Math.min(1, progress || 0));
+        setBar(((i - 1 + pr) / n) * 100);
+        setStatus(`Making version ${i} of ${n}… ${Math.round(pr * 100)}%`);
+      };
+      ff.on("progress", onProg);
+      setStatus(`Making version ${i} of ${n}…`);
+      const code = await ff.exec(buildArgs(p, m, opts, "out.mp4"));
+      ff.off("progress", onProg);
+      if (code !== 0) throw new Error(`Version ${i} failed (code ${code})`);
+      const data = await ff.readFile("out.mp4");
+      await ff.deleteFile("out.mp4");
+      const blob = new Blob([data.buffer], { type: "video/mp4" });
+      const url = URL.createObjectURL(blob);
+      outputs.push({ name, url, data, plan: p });
+
+      card.classList.remove("pending");
+      const vid = card.querySelector("video"); vid.src = url;
+      card.onmouseenter = () => vid.play(); card.onmouseleave = () => vid.pause();
+      const tags = [p.preset, p.flip ? "flipped" : null, p.speed !== 1 ? `${p.speed}x` : null,
+                    `zoom ${Math.round((p.zoom - 1) * 100)}%`, p.music >= 0 ? "music" : null].filter(Boolean).join(" · ");
+      card.querySelector(".info").innerHTML =
+        `<b>Version ${i}</b><div class="tags">${tags}</div><a class="btn ghost" href="${url}" download="${name}">⬇ Download</a>`;
+      setBar((i / n) * 100);
+    }
+    setStatus(`Done — ${n} versions ready.`);
+    $("zipBtn").disabled = false;
+  } catch (err) {
+    console.error(err);
+    setStatus("Error: " + (err.message || err) + " — try a shorter/smaller video or turn on Fast mode.");
+  } finally {
+    busy = false; $("goBtn").disabled = !srcFile;
+  }
+}
+
+function downloadZip(){
+  if (!outputs.length) return;
+  setStatus("Building zip…");
+  const files = {};
+  outputs.forEach(o => files[o.name] = [o.data, { level: 0 }]);
+  files["variants.json"] = new TextEncoder().encode(JSON.stringify(outputs.map(o => ({ file: o.name, ...o.plan })), null, 2));
+  const zip = zipSync(files);
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([zip], { type: "application/zip" }));
+  a.download = (srcFile.name.replace(/\.[^.]+$/, "") || "reel") + "_versions.zip";
+  a.click();
+  setStatus(`Done — ${outputs.length} versions ready.`);
+}
+</script>
+</body>
+</html>
